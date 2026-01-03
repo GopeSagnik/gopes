@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family Document Vault</title>
+  <title>Gope's Document Vault</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -271,12 +271,65 @@
 <script>
   /* ================= CONFIG ================= */
   const FAMILY_PIN = "1234"; // 🔐 CHANGE THIS PIN
+  // Auto-unlock if already authenticated in this session
+    if (sessionStorage.getItem("familyAuth") === "true") {
+    document.getElementById("auth").style.display = "none";
+    }
+
 
   const data = {
-    Sagnik: [
-      { title: "Aadhaar Card", image: "Sagnik/aadhaar.jpg", pdf: "Sagnik/aadhaar.pdf" },
-      { title: "Passport", image: "Sagnik/passport.jpg", pdf: "Sagnik/passport.pdf" }
-    ],
+      Sagnik: [
+        {
+            title: "ABHA Card",
+            image: "Sagnik/ABHA.png",
+            pdf: "Sagnik/ABHA.pdf"
+        },
+        {
+            title: "APAAR",
+            image: "Sagnik/APAAR.png",
+            pdf: "Sagnik/APAAR.pdf"
+        },
+        {
+            title: "B.Tech Degree",
+            image: "Sagnik/B.Tech Degree.png",
+            pdf: "Sagnik/B.Tech Degree.pdf"
+        },
+        {
+            title: "Class X Marksheet",
+            image: "Sagnik/Class X Marksheet.png",
+            pdf: "Sagnik/Class X Marksheet.pdf"
+        },
+        {
+            title: "Class XII Marksheet",
+            image: "Sagnik/Class XII Marksheet.png",
+            pdf: "Sagnik/Class XII Marksheet.pdf"
+        },
+        {
+            title: "Driving License",
+            image: "Sagnik/Driving License.png",
+            pdf: "Sagnik/Driving License.pdf"
+        },
+        {
+            title: "Masked Aadhaar",
+            image: "Sagnik/Masked AADHAR.png",
+            pdf: "Sagnik/Masked AADHAR.pdf"
+        },
+        {
+            title: "PAN Card",
+            image: "Sagnik/PAN.png",
+            pdf: "Sagnik/PAN.pdf"
+        },
+        {
+            title: "RC - WB26BU6553",
+            image: "Sagnik/RC_WB26BU6553.png",
+            pdf: "Sagnik/RC_WB26BU6553.pdf"
+        },
+        {
+            title: "UAN",
+            image: "Sagnik/UAN.png",
+            pdf: "Sagnik/UAN.pdf"
+        }
+],
     Provash: [
       { title: "PAN Card", image: "Provash/pan.jpg", pdf: "Provash/pan.pdf" }
     ],
@@ -289,16 +342,18 @@
 
   /* ================= AUTH ================= */
   function checkPin() {
-    const input = document.getElementById('pin').value;
-    if (input === FAMILY_PIN) {
-      document.getElementById('auth').style.display = 'none';
-    } else {
-      const err = document.getElementById('error');
-      err.style.display = 'block';
-      err.style.animation = 'shake 0.3s';
-      setTimeout(() => err.style.animation = '', 300);
-    }
+  const input = document.getElementById('pin').value;
+  if (input === FAMILY_PIN) {
+    sessionStorage.setItem("familyAuth", "true"); // 🔐 remember for session
+    document.getElementById('auth').style.display = 'none';
+  } else {
+    const err = document.getElementById('error');
+    err.style.display = 'block';
+    err.style.animation = 'shake 0.3s';
+    setTimeout(() => err.style.animation = '', 300);
   }
+}
+
 
   /* ================= UI ================= */
   const tabsEl = document.getElementById('tabs');
@@ -331,14 +386,16 @@
         const card = document.createElement('div');
         card.className = 'doc-card';
         card.innerHTML = `
-          <img src="${doc.image}" alt="${doc.title}">
-          <div class="doc-body">
-            <div class="doc-title">${doc.title}</div>
-            <div class="actions">
-              <a href="${doc.image}" download>IMG</a>
-              <a href="${doc.pdf}" download>PDF</a>
-            </div>
-          </div>`;
+            <a href="${doc.image}" target="_blank">
+                <img src="${doc.image}" alt="${doc.title}">
+            </a>
+            <div class="doc-body">
+                <div class="doc-title">${doc.title}</div>
+                <div class="actions">
+                <a href="${doc.image}" download target="_blank">IMG</a>
+                <a href="${doc.pdf}" download target="_blank">PDF</a>
+                </div>
+            </div>`;
         gridEl.appendChild(card);
       });
   }
