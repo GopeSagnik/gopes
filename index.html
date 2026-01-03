@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Document Vault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --border: #262a35;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(99,102,241,0.08), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(139,92,246,0.06), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 6px),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ================= AUTH ================= */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .auth-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      border-radius: 18px;
+      width: 90%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+
+    .auth-box h2 {
+      margin-top: 0;
+      font-size: 1.3rem;
+    }
+
+    .auth-box input {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.7rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f1115;
+      color: var(--text);
+      text-align: center;
+      font-size: 1rem;
+      letter-spacing: 4px;
+    }
+
+    .auth-box button {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .auth-box button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(99,102,241,0.4);
+    }
+
+    .error {
+      color: #f87171;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    /* ================= LAYOUT ================= */
+    header {
+      padding: 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+
+    header p {
+      margin-top: 0.4rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    main {
+      padding: 1rem;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab.active, .tab:hover {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: transparent;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 0.55rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+
+    .doc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .doc-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    }
+
+    .doc-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .doc-body {
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .doc-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
+    }
+
+    .actions a {
+      flex: 1;
+      text-align: center;
+      padding: 0.35rem 0.4rem;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      text-decoration: none;
+      color: var(--text);
+      background: linear-gradient(135deg, #222631, #1b1f2a);
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .actions a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(99,102,241,0.35);
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: transparent;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div class="auth-overlay" id="auth">
+  <div class="auth-box">
+    <h2>Enter PIN</h2>
+    <input type="password" id="pin" placeholder="••••" maxlength="6" />
+    <button onclick="checkPin()">Unlock</button>
+    <div class="error" id="error">Incorrect PIN</div>
+  </div>
+</div>
+
+<header>
+  <h1>Gope's Document Vault</h1>
+  <p>Private • Secure • Always Accessible</p>
+</header>
+
+<main>
+  <div class="controls">
+    <div class="tabs" id="tabs"></div>
+    <div class="search"><input type="text" id="search" placeholder="Search documents..." /></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  ©Sagnik Gope | Private Use Only
+</footer>
+
+<script>
+  /* ================= CONFIG ================= */
+  const FAMILY_PIN = "1234"; // 🔐 CHANGE THIS PIN
+
+  const data = {
+    Sagnik: [
+      { title: "Aadhaar Card", image: "Sagnik/aadhaar.jpg", pdf: "Sagnik/aadhaar.pdf" },
+      { title: "Passport", image: "Sagnik/passport.jpg", pdf: "Sagnik/passport.pdf" }
+    ],
+    Provash: [
+      { title: "PAN Card", image: "Provash/pan.jpg", pdf: "Provash/pan.pdf" }
+    ],
+    Sangita: [
+      { title: "Voter ID", image: "Sangita/voter.jpg", pdf: "Sangita/voter.pdf" }
+    ]
+  };
+
+  let activePerson = Object.keys(data)[0];
+
+  /* ================= AUTH ================= */
+  function checkPin() {
+    const input = document.getElementById('pin').value;
+    if (input === FAMILY_PIN) {
+      document.getElementById('auth').style.display = 'none';
+    } else {
+      const err = document.getElementById('error');
+      err.style.display = 'block';
+      err.style.animation = 'shake 0.3s';
+      setTimeout(() => err.style.animation = '', 300);
+    }
+  }
+
+  /* ================= UI ================= */
+  const tabsEl = document.getElementById('tabs');
+  const gridEl = document.getElementById('grid');
+  const searchEl = document.getElementById('search');
+
+  function renderTabs() {
+    tabsEl.innerHTML = '';
+    Object.keys(data).forEach(name => {
+      const tab = document.createElement('div');
+      tab.className = 'tab' + (name === activePerson ? ' active' : '');
+      tab.textContent = name;
+      tab.onclick = () => {
+        activePerson = name;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderGrid();
+      };
+      tabsEl.appendChild(tab);
+    });
+  }
+
+  function renderGrid() {
+    const query = searchEl.value.toLowerCase();
+    gridEl.innerHTML = '';
+
+    data[activePerson]
+      .filter(d => d.title.toLowerCase().includes(query))
+      .forEach(doc => {
+        const card = document.createElement('div');
+        card.className = 'doc-card';
+        card.innerHTML = `
+          <img src="${doc.image}" alt="${doc.title}">
+          <div class="doc-body">
+            <div class="doc-title">${doc.title}</div>
+            <div class="actions">
+              <a href="${doc.image}" download>IMG</a>
+              <a href="${doc.pdf}" download>PDF</a>
+            </div>
+          </div>`;
+        gridEl.appendChild(card);
+      });
+  }
+
+  searchEl.addEventListener('input', renderGrid);
+
+  renderTabs();
+  renderGrid();
+</script>
+
+</body>
+</html>
